@@ -46,11 +46,9 @@
   "extensionAllowedBadgeProvidersRegex": [
     "^https:\\/\\/github\\.com\\/[^/]+\\/[^/]+\\/(actions\\/)?workflows\\/.*badge\\.svg"
   ],
-  "builtInExtensionsEnabledWithAutoUpdates": [],
   "extensionsEnabledWithApiProposalVersion": [
     "GitHub.copilot-chat",
     "ms-vscode.vscode-commander",
-    "ms-vscode.vscode-copilot-vision",
     "GitHub.vscode-pull-request-github"
   ],
   "extensionEnabledApiProposals": {
@@ -178,6 +176,7 @@
       "resolvers",
       "tunnels",
       "terminalDataWriteEvent",
+      "terminalRemoteResolver",
       "contribRemoteHelp",
       "contribViewsRemote",
       "telemetry"
@@ -217,6 +216,9 @@
     ],
     "GitHub.vscode-pull-request-github": [
       "activeComment",
+      "agentSessionsWorkspace",
+      "agentsWindowActivation",
+      "authIssuers",
       "chatContextProvider",
       "chatParticipantAdditions",
       "chatParticipantPrivate",
@@ -237,6 +239,7 @@
       "contribMultiDiffEditorMenus",
       "contribShareMenu",
       "diffCommand",
+      "externalUriOpener",
       "languageModelToolResultAudience",
       "markdownAlertSyntax",
       "quickDiffProvider",
@@ -250,10 +253,14 @@
     ],
     "GitHub.copilot": [
       "inlineCompletionsAdditions",
+      "interactive",
+      "terminalDataWriteEvent",
       "devDeviceId"
     ],
     "GitHub.copilot-nightly": [
       "inlineCompletionsAdditions",
+      "interactive",
+      "terminalDataWriteEvent",
       "devDeviceId"
     ],
     "GitHub.copilot-chat": [
@@ -319,12 +326,15 @@
       "workspaceTrust",
       "chatHooks",
       "chatDebug",
+      "envIsConnectionMetered",
       "environmentPower",
       "terminalTitle",
       "languageModelPricing",
-      "chatInputNotification"
+      "chatInputNotification",
+      "speech"
     ],
     "GitHub.remotehub": [
+      "authIssuers",
       "contribRemoteHelp",
       "contribMenuBarHome",
       "contribViewsRemote",
@@ -388,7 +398,6 @@
       "terminalDataWriteEvent",
       "chatParticipantAdditions"
     ],
-    "vscjava.vscode-java-pack": [],
     "ms-dotnettools.csdevkit": [
       "inlineCompletionsAdditions"
     ],
@@ -412,15 +421,16 @@
       "languageModelSystem",
       "mcpServerDefinitions"
     ],
-    "ms-toolsai.datawrangler": [],
-    "ms-vscode.vscode-commander": [],
-    "ms-vscode.vscode-websearchforcopilot": [],
     "ms-vscode.vscode-copilot-vision": [
       "chatReferenceBinaryData",
       "codeActionAI"
     ],
     "ms-autodev.vscode-autodev": [
       "chatParticipantAdditions"
+    ],
+    "codetrek.haystack-search": [
+      "fileSearchProvider",
+      "textSearchProvider2"
     ],
     "vscjava.migrate-java-to-azure": [
       "chatParticipantAdditions",
@@ -457,6 +467,12 @@
     "ms-vscode.vscode-chat-customizations-evaluations": [
       "chatSessionCustomizationProvider",
       "contribEditorContentMenu"
+    ],
+    "ms-vscode.vscode-team-tools": [
+      "externalUriOpener",
+      "chatParticipantPrivate",
+      "terminalCompletionProvider",
+      "terminalShellEnv"
     ],
     "jeanp413.open-remote-ssh": [
       "resolvers",
