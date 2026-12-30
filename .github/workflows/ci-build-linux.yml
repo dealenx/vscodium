@@ -98,8 +98,9 @@ jobs:
           test -f "$copilot"
           jq -e --arg version "$EXPECTED_VERSION" '.version == $version and .quality == "insider"' "$product"
           jq -e '(.publisher | ascii_downcase) == "github" and .name == "copilot-chat" and (.main | type == "string")' "$copilot"
+          jq '{publisher, name, version, main}' "$copilot"
           main=$(jq -r .main "$copilot")
-          test -f "package/resources/app/extensions/copilot/$main"
+          test -f "package/resources/app/extensions/copilot/$main" || test -f "package/resources/app/extensions/copilot/$main.js"
           test -x package/codium-ai-insiders
           file package/codium-ai-insiders
           name="VSCodium-AI-Insiders-${EXPECTED_VERSION}-linux-x64.tar.gz"
