@@ -13,6 +13,19 @@ on:
         type: boolean
         description: Build only Linux x64
         default: true
+      publish_run_id:
+        type: string
+        description: Successful Linux CI run ID to verify or publish
+      publish_commit:
+        type: string
+        description: Expected full commit SHA of the source run
+      publish_version:
+        type: string
+        description: Expected product version in the artifact
+      publish_prerelease:
+        type: boolean
+        description: Publish verified artifact as a Linux x64 prerelease
+        default: false
   push:
     branches:
       - master
@@ -40,7 +53,76 @@ env:
 permissions: {}
 
 jobs:
+  publish-linux-x64:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_run_id != ''
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      SOURCE_RUN: ${{ inputs.publish_run_id }}
+      EXPECTED_COMMIT: ${{ inputs.publish_commit }}
+      EXPECTED_VERSION: ${{ inputs.publish_version }}
+    steps:
+      - name: Verify source run
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN" =~ ^[0-9]+$ ]]
+          [[ "$EXPECTED_COMMIT" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$EXPECTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-insider$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e \
+            --arg sha "$EXPECTED_COMMIT" \
+            '.conclusion == "success" and .head_sha == $sha and .head_branch == "ai-insider-migration" and .path == ".github/workflows/ci-build-linux.yml"'
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" | jq -e \
+            '[.jobs[] | select(.name | startswith("build (X64,")) | select(.conclusion == "success")] | length == 1'
+      - name: Download Linux x64 artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vscode-bin-X64
+          run-id: ${{ inputs.publish_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify archive and prepare checksum
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s vscode-bin.tar.gz
+          stat -c 'Archive size: %s bytes' vscode-bin.tar.gz
+          mkdir package
+          tar -xzf vscode-bin.tar.gz -C package
+          product=package/resources/app/product.json
+          copilot=package/resources/app/extensions/copilot/package.json
+          test -f "$product"
+          test -f "$copilot"
+          jq -e --arg version "$EXPECTED_VERSION" '.version == $version and .quality == "insider"' "$product"
+          jq -e '(.publisher | ascii_downcase) == "github" and .name == "copilot-chat" and (.main | type == "string")' "$copilot"
+          main=$(jq -r .main "$copilot")
+          test -f "package/resources/app/extensions/copilot/$main"
+          test -x package/codium-ai-insiders
+          file package/codium-ai-insiders
+          name="VSCodium-AI-Insiders-${EXPECTED_VERSION}-linux-x64.tar.gz"
+          mv vscode-bin.tar.gz "$name"
+          sha256sum "$name" | tee "$name.sha256"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "tag=v${EXPECTED_VERSION}-linux-x64-run${SOURCE_RUN}" >> "$GITHUB_OUTPUT"
+      - name: Publish prerelease
+        if: inputs.publish_prerelease
+        shell: bash
+        env:
+          NAME: ${{ steps.verify.outputs.name }}
+          TAG: ${{ steps.verify.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
+            -f "ref=refs/tags/$TAG" -f "sha=$EXPECTED_COMMIT"
+          gh release create "$TAG" "$NAME" "$NAME.sha256" --verify-tag --prerelease \
+            --title "VSCodium AI Insiders $EXPECTED_VERSION — Linux x64" \
+            --notes "Linux x64 only. Built by Actions run $SOURCE_RUN from commit $EXPECTED_COMMIT. This archive is not an installer and does not migrate existing profiles."
+
   compile:
+    if: github.event_name != 'workflow_dispatch' || inputs.publish_run_id == ''
     runs-on: ubuntu-22.04
     env:
       VSCODE_ARCH: x64
