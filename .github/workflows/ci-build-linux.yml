@@ -116,8 +116,8 @@ jobs:
           TAG: ${{ steps.verify.outputs.tag }}
         run: |
           set -euo pipefail
-          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
-            -f "ref=refs/tags/$TAG" -f "sha=$EXPECTED_COMMIT"
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" | jq -e \
+            --arg sha "$EXPECTED_COMMIT" '.object.type == "commit" and .object.sha == $sha'
           gh release create "$TAG" "$NAME" "$NAME.sha256" --verify-tag --prerelease \
             --title "VSCodium AI Insiders $EXPECTED_VERSION — Linux x64" \
             --notes "Linux x64 only. Built by Actions run $SOURCE_RUN from commit $EXPECTED_COMMIT. This archive is not an installer and does not migrate existing profiles."
