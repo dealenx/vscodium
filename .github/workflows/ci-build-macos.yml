@@ -23,14 +23,14 @@ on:
 
 env:
   APP_NAME: VSCodium AI
-  BINARY_NAME: ${{ (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'codium-ai-insiders' || 'codium-ai' }}
+  BINARY_NAME: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'codium-ai-insiders' || 'codium-ai' }}
   FOSS_BUILD: no
   GH_REPO_PATH: ${{ github.repository }}
   GITHUB_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.head }}
   ORG_NAME: ${{ github.repository_owner }}
   OS_NAME: osx
   MAX_OLD_SPACE_SIZE: 12288
-  VSCODE_QUALITY: ${{ (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'insider' || 'stable' }}
+  VSCODE_QUALITY: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'insider' || 'stable' }}
 
 permissions: {}
 

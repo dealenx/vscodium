@@ -12,7 +12,7 @@ env:
   BINARY_NAME: codium-ai-insiders
   FOSS_BUILD: no
   GH_REPO_PATH: ${{ github.repository }}
-  GITHUB_BRANCH: insider
+  GITHUB_BRANCH: main
   MAX_OLD_SPACE_SIZE: 12288
   ORG_NAME: ${{ github.repository_owner }}
   OS_NAME: osx

@@ -14,7 +14,7 @@ env:
   DISABLE_UPDATE: yes
   FOSS_BUILD: no
   GH_REPO_PATH: ${{ github.repository }}
-  GITHUB_BRANCH: insider
+  GITHUB_BRANCH: main
   ORG_NAME: ${{ github.repository_owner }}
   OS_NAME: linux
   VERSIONS_REPOSITORY: ${{ github.repository_owner }}/versions-ai

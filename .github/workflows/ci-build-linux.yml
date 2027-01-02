@@ -41,14 +41,14 @@ on:
 env:
   ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
   APP_NAME: VSCodium AI
-  BINARY_NAME: ${{ (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'codium-ai-insiders' || 'codium-ai' }}
+  BINARY_NAME: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'codium-ai-insiders' || 'codium-ai' }}
   DISABLE_UPDATE: yes
   FOSS_BUILD: no
   GH_REPO_PATH: ${{ github.repository }}
   GITHUB_BRANCH: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.event.head }}
   ORG_NAME: ${{ github.repository_owner }}
   OS_NAME: linux
-  VSCODE_QUALITY: ${{ (github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'insider' || 'stable' }}
+  VSCODE_QUALITY: ${{ (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'insider' || 'stable' }}
 
 permissions: {}
 
@@ -74,7 +74,7 @@ jobs:
           [[ "$EXPECTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-insider$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN" | jq -e \
             --arg sha "$EXPECTED_COMMIT" \
-            '.conclusion == "success" and .head_sha == $sha and .head_branch == "ai-insider-migration" and .path == ".github/workflows/ci-build-linux.yml"'
+            '.conclusion == "success" and .head_sha == $sha and (.head_branch == "main" or .head_branch == "ai-insider-migration") and .path == ".github/workflows/ci-build-linux.yml"'
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN/jobs?per_page=100" | jq -e \
             '[.jobs[] | select(.name | startswith("build (X64,")) | select(.conclusion == "success")] | length == 1'
       - name: Download Linux x64 artifact
@@ -224,7 +224,7 @@ jobs:
       image: ${{ matrix.image }}
     env:
       BUILD_SOURCEVERSION: ${{ needs.compile.outputs.BUILD_SOURCEVERSION }}
-      DISABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.linux_x64_only && matrix.slug != 'X64') && 'yes' || vars[format('DISABLE_{0}_LINUX_APP_{1}', ((github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
+      DISABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.linux_x64_only && matrix.slug != 'X64') && 'yes' || vars[format('DISABLE_{0}_LINUX_APP_{1}', ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
       MS_COMMIT: ${{ needs.compile.outputs.MS_COMMIT }}
       MS_TAG: ${{ needs.compile.outputs.MS_TAG }}
       RELEASE_VERSION: ${{ needs.compile.outputs.RELEASE_VERSION }}
@@ -319,7 +319,7 @@ jobs:
     container: ghcr.io/pkgforge-dev/archlinux:v2026.08.31
     runs-on: ${{ matrix.runs-on }}
     env:
-      DISABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.linux_x64_only && matrix.slug != 'X64') && 'yes' || vars[format('DISABLE_{0}_LINUX_APPIMAGE_{1}', ((github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
+      DISABLED: ${{ (github.event_name == 'workflow_dispatch' && inputs.linux_x64_only && matrix.slug != 'X64') && 'yes' || vars[format('DISABLE_{0}_LINUX_APPIMAGE_{1}', ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
       RELEASE_VERSION: ${{ needs.build.outputs.RELEASE_VERSION }}
 
     steps:
@@ -383,7 +383,7 @@ jobs:
           npm_arch: s390x
     env:
       BUILD_SOURCEVERSION: ${{ needs.compile.outputs.BUILD_SOURCEVERSION }}
-      DISABLED: ${{ vars[format('DISABLE_{0}_LINUX_REH_{1}', ((github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
+      DISABLED: ${{ vars[format('DISABLE_{0}_LINUX_REH_{1}', ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
       MS_COMMIT: ${{ needs.compile.outputs.MS_COMMIT }}
       MS_TAG: ${{ needs.compile.outputs.MS_TAG }}
       RELEASE_VERSION: ${{ needs.compile.outputs.RELEASE_VERSION }}
@@ -469,7 +469,7 @@ jobs:
           npm_arch: arm64
     env:
       BUILD_SOURCEVERSION: ${{ needs.compile.outputs.BUILD_SOURCEVERSION }}
-      DISABLED: ${{ vars[format('DISABLE_{0}_ALPINE_REH_{1}', ((github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
+      DISABLED: ${{ vars[format('DISABLE_{0}_ALPINE_REH_{1}', ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/insider' || github.ref == 'refs/heads/ai-insider-migration' || (github.event_name == 'pull_request' && (github.event.pull_request.base.ref == 'main' || github.event.pull_request.base.ref == 'insider' || github.event.pull_request.base.ref == 'ai-insider-migration'))) && 'INSIDER' || 'STABLE'), matrix.slug)] }}
       MS_COMMIT: ${{ needs.compile.outputs.MS_COMMIT }}
       MS_TAG: ${{ needs.compile.outputs.MS_TAG }}
       OS_NAME: alpine
